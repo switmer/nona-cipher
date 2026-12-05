@@ -503,6 +503,126 @@ footer {
   border: 0;
 }
 
+
+.decoded-message {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 2;
+  background: var(--teal-soft);
+  border: 1px solid #b7d8d4;
+  border-radius: 16px;
+  padding: 0.9rem 1rem 0.85rem;
+  margin: 0.8rem 0 1rem;
+}
+
+.decoded-message h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+
+.decoded-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.6rem;
+  margin: 0 0 0.55rem;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+  line-height: 1.2;
+}
+
+.decoded-slot {
+  display: inline-block;
+  min-width: 4.5ch;
+  padding: 0.15rem 0.2rem 0.05rem;
+  border-bottom: 3px solid var(--teal-deep);
+  text-align: center;
+  word-break: break-word;
+}
+
+.decoded-slot.is-blank {
+  color: var(--ink-soft);
+  border-bottom-style: dashed;
+  border-bottom-color: var(--ink-soft);
+}
+
+.solve-progress, .combo-note, .reading-count {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.combo-note {
+  margin: 0.85rem 0 0.7rem;
+  font-size: 0.98rem;
+}
+
+.word-cards {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.word-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.85rem 0.9rem;
+}
+
+.word-card header h4 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.word-card .quotient {
+  margin: 0.15rem 0 0.1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.word-card .reading-count {
+  margin-bottom: 0.55rem;
+  font-size: 0.92rem;
+}
+
+.reading-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 13.5rem;
+  overflow: auto;
+  padding: 0.1rem;
+  overscroll-behavior: contain;
+}
+
+.reading-choices button {
+  appearance: none;
+  border: 1px solid #c9c1b0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 12px;
+  padding: 0.55rem 0.75rem;
+  min-height: 44px;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+}
+
+.reading-choices button:hover {
+  border-color: var(--teal);
+}
+
+.reading-choices button[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
 @media (max-width: 700px) {
   .tabs { grid-template-columns: 1fr 1fr; }
   .compare { grid-template-columns: 1fr; }

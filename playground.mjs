@@ -94,25 +94,73 @@ export function decodeTrace(cipher) {
   return trace;
 }
 
-export function assembleReadings(words, cap = 24) {
-  let messages = [''];
-  let capped = false;
-  for (const options of words) {
-    const next = [];
-    for (const prefix of messages) {
-      for (const word of options) {
-        next.push(prefix ? `${prefix} ${word}` : word);
-        if (next.length >= cap) {
-          capped = true;
-          break;
-        }
-      }
-      if (capped) break;
-    }
-    messages = next;
-    if (capped) break;
+export function countReadings(words) {
+  return words.reduce((total, list) => total * BigInt(list.length), 1n);
+}
+
+export function formatCount(value) {
+  const digits = String(value).replace('-', '');
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return String(value).startsWith('-') ? `-${grouped}` : grouped;
+}
+
+export function buildSentence(picks, blank = '____') {
+  return picks.map(pick => pick || blank).join(' ');
+}
+
+const decodeState = {cipher: '', picks: []};
+
+function syncDecodePicks(cipher, wordCount) {
+  if (decodeState.cipher !== cipher || decodeState.picks.length !== wordCount) {
+    decodeState.cipher = cipher;
+    decodeState.picks = Array.from({length: wordCount}, () => null);
   }
-  return {messages, capped};
+}
+
+function renderAssemble(cipher, result, quotients) {
+  const words = result.words;
+  syncDecodePicks(cipher.trim(), words.length);
+  const picks = decodeState.picks;
+  const solved = picks.filter(Boolean).length;
+  const total = countReadings(words);
+  const slots = words.map((_, i) => {
+    const picked = picks[i];
+    return `<span class="decoded-slot${picked ? '' : ' is-blank'}">${escapeHtml(picked || '____')}</span>`;
+  }).join('');
+  const cards = words.map((list, i) => `
+    <article class="word-card">
+      <header>
+        <h4>Word ${i + 1}</h4>
+        <p class="math quotient">${escapeHtml(String(quotients[i]))}</p>
+        <p class="reading-count">${list.length} reading${list.length === 1 ? '' : 's'}</p>
+      </header>
+      <div class="reading-choices" role="group" aria-label="Readings for word ${i + 1}">
+        ${list.map(word => {
+          const selected = picks[i] === word;
+          return `<button type="button" data-decode-word="${i}" data-reading="${escapeHtml(word)}" aria-pressed="${selected ? 'true' : 'false'}">${escapeHtml(word)}</button>`;
+        }).join('')}
+      </div>
+    </article>`).join('');
+  const truncated = result.truncated
+    ? '<p>Some words have more readings than we can list here. Every reading we have is shown below, and none of them is cut short.</p>'
+    : '';
+  const combo = total === 1n
+    ? '1 mathematically possible sentence.'
+    : `${formatCount(total)} mathematically possible sentences. Can you find the one Nona meant?`;
+  return `
+    <section class="step decode-assemble">
+      <h3>5. Pick the words that make sense</h3>
+      <p>Each number can be read in different ways. Pick the words that make sense.</p>
+      ${truncated}
+      <div class="decoded-message" aria-live="polite">
+        <h4>Your decoded message</h4>
+        <p class="decoded-words">${slots}</p>
+        <p class="solve-progress">${solved} of ${words.length} word${words.length === 1 ? '' : 's'} solved</p>
+      </div>
+      <div class="word-cards">${cards}</div>
+      <p class="combo-note">${combo}</p>
+      <button type="button" class="ghost" data-decode-reset>Start over</button>
+    </section>`;
 }
 
 function padEven(digits) {
@@ -383,19 +431,7 @@ function renderDecode() {
   }
 
   const result = trace.official;
-  const assembled = assembleReadings(result.words);
-  const many = assembled.messages.length > 1 || result.words.some(list => list.length > 1);
-  parts.push(`
-    <section class="step">
-      <h3>5. Every way to split the numbers into letters</h3>
-      ${result.words.map((list, i) => `<p><strong>Word ${i + 1}</strong> (${escapeHtml(trace.quotients[i])}): ${escapeHtml(list.join(', '))}</p>`).join('')}
-      ${many ? '<p class="badge warn">More than one reading</p><p>The checksum cannot tell these apart, because it adds the same digits either way.</p>' : ''}
-      <div class="readings">
-        ${assembled.messages.map(text => `<div class="reading">${escapeHtml(text)}</div>`).join('')}
-      </div>
-      ${assembled.capped || result.truncated ? '<p>Showing some of the possible readings. There may be more.</p>' : ''}
-    </section>`);
-
+  parts.push(renderAssemble(trace.cipher, result, trace.quotients));
   out.innerHTML = `<div class="steps">${parts.join('')}</div>`;
 }
 
@@ -561,6 +597,19 @@ function init() {
     const copy = event.target.closest('[data-copy]');
     if (copy) {
       copyText(copy.dataset.copy, copy);
+      return;
+    }
+    if (event.target.closest('[data-decode-reset]')) {
+      decodeState.picks = decodeState.picks.map(() => null);
+      renderDecode();
+      return;
+    }
+    const pick = event.target.closest('[data-decode-word]');
+    if (pick) {
+      const index = Number(pick.dataset.decodeWord);
+      const reading = pick.dataset.reading;
+      decodeState.picks[index] = decodeState.picks[index] === reading ? null : reading;
+      renderDecode();
       return;
     }
     const example = event.target.closest('[data-example]');

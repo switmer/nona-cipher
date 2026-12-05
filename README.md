@@ -26,6 +26,6 @@ To decode, reverse the steps and check the checksum. Some words have multiple po
 - [Tests](cipher.test.mjs)
 - [MIT License](LICENSE)
 
-Run the tests with Node.js 18 or later: `node --test cipher.test.mjs`.
+Run the tests with Node.js 18 or later: `node --test`.
 
 This is a recreational cipher, not secure encryption. The key is visible and the checksum is not authentication. Keep real passwords and private information out of it.
