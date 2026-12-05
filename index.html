@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe4">
+  <meta name="description" content="A kid-friendly playground for the Nona Cipher, a pencil-and-paper cipher created by Dad and Nona.">
+  <title>The Nona Cipher Playground</title>
+  <link rel="stylesheet" href="./playground.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow">Specification v1.2 · December 2026</p>
+      <h1>The Nona Cipher</h1>
+      <p class="lede">A pencil-and-paper playground for secret messages, multiplication, and checking your math. Created by Dad and Nona.</p>
+
+      <section class="anatomy" aria-label="Anatomy of a message">
+        <h2>The anatomy of a message</h2>
+        <div class="anatomy-row">
+          <div class="piece key"><span class="glyph">2</span><span class="label">Key</span></div>
+          <div class="piece word"><span class="glyph">AGH</span><span class="label">Word</span><span class="sub">HI</span></div>
+          <div class="piece space"><span class="glyph">_</span><span class="label">Space</span></div>
+          <div class="piece word"><span class="glyph">HBH</span><span class="label">Word</span><span class="sub">DAD</span></div>
+          <div class="piece check"><span class="glyph">6</span><span class="label">Checksum</span></div>
+        </div>
+        <p class="anatomy-note"><strong>2AGH_HBH6</strong> means <strong>HI DAD</strong>, and the checksum checks out. The key is visible on purpose. This is a puzzle, not a lock.</p>
+      </section>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Playground modes">
+      <button class="tab" type="button" role="tab" id="tab-encode" data-tab="encode" aria-selected="true" aria-controls="panel-encode">Encode</button>
+      <button class="tab" type="button" role="tab" id="tab-decode" data-tab="decode" aria-selected="false" aria-controls="panel-decode">Decode</button>
+      <button class="tab" type="button" role="tab" id="tab-detective" data-tab="detective" aria-selected="false" aria-controls="panel-detective">Detective</button>
+      <button class="tab" type="button" role="tab" id="tab-lab" data-tab="lab" aria-selected="false" aria-controls="panel-lab">Lab</button>
+    </div>
+
+    <section class="panel" role="tabpanel" id="panel-encode" aria-labelledby="tab-encode">
+      <h2>Encode a secret message</h2>
+      <p class="hint">Type a message, pick a key from 1 to 9, and watch every step of the math.</p>
+      <label class="field" for="encode-message">Message
+        <textarea id="encode-message" maxlength="200" spellcheck="false">HI DAD</textarea>
+      </label>
+      <div class="examples" aria-label="Example messages">
+        <button class="chip" type="button" data-example="HI DAD|2">HI DAD</button>
+        <button class="chip" type="button" data-example="NONA|2">NONA</button>
+        <button class="chip" type="button" data-example="CANDY|7">CANDY</button>
+        <button class="chip" type="button" data-example="OWL|2">OWL</button>
+      </div>
+      <div class="row">
+        <div class="field">
+          <span id="encode-key-label">Key</span>
+          <div class="keys" data-mode="encode" role="group" aria-labelledby="encode-key-label">
+            <input type="hidden" id="encode-key" value="2">
+            <button class="key-btn" type="button" data-key="1" aria-pressed="false">1</button>
+            <button class="key-btn" type="button" data-key="2" aria-pressed="true">2</button>
+            <button class="key-btn" type="button" data-key="3" aria-pressed="false">3</button>
+            <button class="key-btn" type="button" data-key="4" aria-pressed="false">4</button>
+            <button class="key-btn" type="button" data-key="5" aria-pressed="false">5</button>
+            <button class="key-btn" type="button" data-key="6" aria-pressed="false">6</button>
+            <button class="key-btn" type="button" data-key="7" aria-pressed="false">7</button>
+            <button class="key-btn" type="button" data-key="8" aria-pressed="false">8</button>
+            <button class="key-btn" type="button" data-key="9" aria-pressed="false">9</button>
+          </div>
+        </div>
+      </div>
+      <div id="encode-out"></div>
+    </section>
+
+    <section class="panel" role="tabpanel" id="panel-decode" aria-labelledby="tab-decode" hidden>
+      <h2>Decode a cipher</h2>
+      <p class="hint">Paste a cipher to split it apart, check the checksum, and see every possible reading.</p>
+      <label class="field" for="decode-cipher">Cipher
+        <input id="decode-cipher" type="text" maxlength="400" spellcheck="false" placeholder="2AGH_HBH6" value="2AGH_HBH6">
+      </label>
+      <div class="examples" aria-label="Example ciphers">
+        <button class="chip" type="button" data-target="decode" data-example="2AGH_HBH6|2">2AGH_HBH6</button>
+        <button class="chip" type="button" data-target="decode" data-example="2BG09|2">2BG09</button>
+        <button class="chip" type="button" data-target="decode" data-example="2BHC0BHB7|2">2BHC0BHB7</button>
+      </div>
+      <div id="decode-out"></div>
+    </section>
+
+    <section class="panel" role="tabpanel" id="panel-detective" aria-labelledby="tab-detective" hidden>
+      <h2>Detective mode</h2>
+      <p class="hint">These ciphers were made from real messages, then broken on purpose — except the last one, which is a puzzle. Guess what is wrong, or use a hint.</p>
+      <div id="detective-out"></div>
+    </section>
+
+    <section class="panel" role="tabpanel" id="panel-lab" aria-labelledby="tab-lab" hidden>
+      <h2>Lab</h2>
+      <p class="hint">Try a proposed rule without changing the official cipher. Everything here is experimental.</p>
+      <div class="toggles">
+        <label class="toggle">
+          <input type="checkbox" id="rfc001">
+          <span><strong>RFC-001: Fixed-width letters (01–26)</strong>
+          <span>Each letter becomes two digits, so ACE and ME can no longer hide in the same number. Experimental, not official.</span></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="rfc002">
+          <span><strong>RFC-002: Weighted checksum</strong>
+          <span>Count the first, third, fifth digits once, and the ones in between twice. Some digit swaps that fool the official checksum get caught. Experimental, not official.</span></span>
+        </label>
+      </div>
+      <label class="field" for="lab-message">Message
+        <input id="lab-message" type="text" maxlength="200" spellcheck="false" value="ACE">
+      </label>
+      <div class="examples">
+        <button class="chip" type="button" data-target="lab" data-example="ACE|2">ACE</button>
+        <button class="chip" type="button" data-target="lab" data-example="ME|2">ME</button>
+        <button class="chip" type="button" data-target="lab" data-example="DOG|2">DOG</button>
+      </div>
+      <div class="field">
+        <span id="lab-key-label">Key</span>
+        <div class="keys" data-mode="lab" role="group" aria-labelledby="lab-key-label">
+          <input type="hidden" id="lab-key" value="2">
+          <button class="key-btn" type="button" data-key="1" aria-pressed="false">1</button>
+          <button class="key-btn" type="button" data-key="2" aria-pressed="true">2</button>
+          <button class="key-btn" type="button" data-key="3" aria-pressed="false">3</button>
+          <button class="key-btn" type="button" data-key="4" aria-pressed="false">4</button>
+          <button class="key-btn" type="button" data-key="5" aria-pressed="false">5</button>
+          <button class="key-btn" type="button" data-key="6" aria-pressed="false">6</button>
+          <button class="key-btn" type="button" data-key="7" aria-pressed="false">7</button>
+          <button class="key-btn" type="button" data-key="8" aria-pressed="false">8</button>
+          <button class="key-btn" type="button" data-key="9" aria-pressed="false">9</button>
+        </div>
+      </div>
+      <label class="field" for="lab-cipher">Optional: paste a cipher to decode with the lab rules
+        <input id="lab-cipher" type="text" maxlength="400" spellcheck="false" placeholder="Leave blank to decode the lab result">
+      </label>
+      <div id="lab-out"></div>
+    </section>
+
+    <footer>
+      <p>Created by Dad and Nona. Open source under the <a href="./LICENSE">MIT License</a>.</p>
+      <p><a href="https://github.com/switmer/nona-cipher">github.com/switmer/nona-cipher</a> · <a href="./SPEC.md">Specification v1.2</a> · <a href="./RFC.md">RFCs</a></p>
+    </footer>
+  </div>
+  <noscript>
+    <p class="wrap">This playground needs JavaScript so it can use the official cipher in cipher.mjs.</p>
+  </noscript>
+  <script type="module" src="./playground.mjs"></script>
+</body>
+</html>

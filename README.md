@@ -4,6 +4,10 @@
 
 A pencil-and-paper cipher for secret messages, multiplication, division, and checking your math. Open source under the MIT License.
 
+## Playground
+
+[Open the playground](https://switmer.github.io/nona-cipher/) to encode and decode messages, hunt for mistakes in Detective mode, and try experimental rules in the Lab.
+
 ## Try it
 
 Encode `HI DAD` with key `2`:
